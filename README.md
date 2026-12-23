@@ -65,6 +65,17 @@ Claude Code 세션 안에서:
 
 세 자료가 **서로 어긋나는 지점**에서 가장 강력한 쟁점이 나옵니다. 하나가 빠져도 스킬은 돌지만, "이 자료가 없어서 못 뽑은 쟁점"을 결과물에 명시해 줍니다.
 
+### 원문 형식별 전처리
+
+| 원문 형식 | 전처리 | 비고 |
+|---|---|---|
+| HTML | `scripts/html_to_text.py`로 텍스트 변환 | 쪽수·표 구조 유지 |
+| 텍스트 (붙여넣기) | 불필요 | 바로 분석 |
+| **PDF · HWPX** | `budget-explanation-parser` 스킬 1차 호출 | 사업 단위 Markdown + 중간 JSON 산출 |
+| **HWP 3.x · 선 없는 표 · CMap 깨짐 PDF · 스캔본** | `budget-explanation-parser` 1차 호출 → 실패 시 **2차 kordoc 폴백 자동 전환** | 추가 조치 불필요 |
+
+PDF·HWPX 원문이면 [`budget-explanation-parser`](https://github.com/kanghyeseok/ai-budget-analysis-v8/tree/main/skills/budget-explanation-parser)(저자의 공개 저장소) 스킬을 먼저 돌려 사업 단위 Markdown으로 변환한 뒤 본 스킬에 투입합니다. 2단 폴백은 자동이므로 사용자가 추가 명령을 내릴 필요는 없습니다. 1차가 네 가지 실패 신호(HWP 3.x 매직바이트, 한글 문자 비율 10% 미만, 표 구조 분해 실패 30% 초과, 스캔본) 중 하나라도 걸리면 2차 [kordoc](https://github.com/chrisryugj/kordoc)으로 즉시 전환되어 HWP 3.x·복잡 병합 표·선 없는 표·OCR을 단일 API로 처리합니다.
+
 ## 출력 구조 (사업 단위)
 
 1. **요약 카드** — 사업명·요구액·증감·핵심 쟁점 제목
